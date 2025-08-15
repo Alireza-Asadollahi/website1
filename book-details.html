@@ -1,0 +1,114 @@
+<script type="text/javascript">
+    var gk_isXlsx = false;
+    var gk_xlsxFileLookup = {};
+    var gk_fileData = {};
+    function filledCell(cell) {
+        return cell !== '' && cell != null;
+    }
+    function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                    row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                    headerRowIndex = 0;
+                }
+
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex));
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+    }
+</script>
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>کتاب‌فروشی نور - جزئیات کتاب</title>
+    <link href="https://v1.fontapi.ir/css/Vazir" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+
+</head>
+
+<body>
+    <header>
+        <div class="header-container">
+            <div class="logo">کتاب‌فروشی نور</div>
+            <nav>
+                <ul>
+                    <li><a href="index.html">خانه</a></li>
+                    <li><a href="about.html">درباره ما</a></li>
+                    <li><a href="contact.html">تماس با ما</a></li>
+                    <li><a href="signup.html">ثبت‌نام/ورود</a></li>
+                    <li><a href="user-panel(2).html#cart"> سبد خرید</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section class="book-details">
+
+        <div class="book-content">
+            <div class="book-image">
+                <img src="images/darya.jpg" alt="کتاب ۱">
+            </div>
+            <div class="book-info">
+                <h2>دیدار دو دریا </h2>
+                <p><strong>نویسنده:</strong> میثم عباسپور</p>
+                <p><strong>ناشر:</strong> انتشارات روزنه</p>
+                <p><strong>قیمت:</strong> ۱۵۰,۰۰۰ تومان</p>
+                <p><strong>شابک:</strong> ۹۷۸۶۰۰۱۲۳۴۵۶۷۸</p>
+                <p><strong>سال انتشار:</strong> ۱۴۰۳</p>
+                <p class="description">
+                    کتاب «دیدار دو دریا» اثر مسلم عباسپور، شامل چهل روایت داستانی جذاب درباره رابطه شمس و مولاناست. با
+                    زبانی شاعرانه و ادبی، به تأثیر شمس بر تحول معنوی مولانا می‌پردازد. این کتاب توسط نشر روزنه منتشر شده
+                    و برای علاقه‌مندان به ادبیات عرفانی مناسب است. </p>
+                <button>افزودن به سبد خرید</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="related-books">
+        <h2>کتاب‌های مرتبط</h2>
+        <div class="book-grid">
+            <div class="book-card related-book-height">
+                <img src="images/yaregi.jpg" alt="آوارگی ها">
+                <h2>آوارگی ها</h2>
+                <p>بروس هالسینگر<br>۱۲۰,۰۰۰ تومان</p>
+            </div>
+            <div class="book-card related-book-height">
+                <img src="images/jari.jpg" alt="جاری چون رود">
+                <h2>جاری چون رود</h2>
+                <p>شلی رید<br>۱۸۰,۰۰۰ تومان</p>
+            </div>
+            <div class="book-card related-book-height">
+                <img src="images/ma.jpg" alt="ما تمامش می‌کنیم">
+                <h2>ما تمامش می‌کنیم</h2>
+                <p>کالین هوور<br>۲۰۰,۰۰۰ تومان</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>تماس: info@noorbookstore.ir | ۰۲۱-۱۲۳۴۵۶۷۸</p>
+        <p><a href="index.html">خانه</a> | <a href="about.html">درباره ما</a> | <a href="contact.html">تماس</a></p>
+        <p>&copy; ۱۴۰۴ کتاب‌فروشی نور</p>
+    </footer>
+</body>
+
+</html>

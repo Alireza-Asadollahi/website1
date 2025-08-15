@@ -1,0 +1,108 @@
+<script type="text/javascript">
+    var gk_isXlsx = false;
+    var gk_xlsxFileLookup = {};
+    var gk_fileData = {};
+    function filledCell(cell) {
+        return cell !== '' && cell != null;
+    }
+    function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                    row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                    headerRowIndex = 0;
+                }
+
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex));
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+    }
+</script>
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>کتاب‌فروشی نور - صفحه اصلی</title>
+    <link href="https://v1.fontapi.ir/css/Vazir" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+
+</head>
+
+<body>
+    <header>
+        <div class="header-container">
+            <div class="logo">کتاب‌فروشی نور</div>
+            <nav>
+                <ul>
+                    <li><a href="index.html">خانه</a></li>
+                    <li><a href="about.html">درباره ما</a></li>
+                    <li><a href="contact.html">تماس با ما</a></li>
+                    <li><a href="signup.html">ثبت‌نام/ورود</a></li>
+                    <li><a href="user-panel(2).html#cart"> سبد خرید</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="hero-content">
+
+        </div>
+    </section>
+
+    <section class="books">
+        <h2>کتاب‌های ویژه</h2>
+        <div class="book-grid">
+            <div class="book-card">
+                <a href="book-details.html">
+                    <img src="images/darya.jpg" alt="دیدار دو دریا">
+                    <h2>دیدار دو دریا</h2>
+                    <p>میثم عباسپور<br>۱۵۰,۰۰۰ تومان</p>
+                </a>
+            </div>
+            <div class="book-card">
+                <img src="images/yaregi.jpg" alt="کتاب ۱">
+                <h2>آوارگی ها</h2>
+                <h3>بروس هالسینگر</h3>
+                <p>۱۲۰,۰۰۰ تومان</p>
+            </div>
+            <div class="book-card">
+                <img src="images/jari.jpg" alt="کتاب ۱">
+                <h2>جاری چون رود</h2>
+                <h3>شلی رید</h3>
+                <p>۱۸۰,۰۰۰ تومان</p>
+            </div>
+            <div class="book-card">
+                <img src="images/ma.jpg" alt="کتاب ۱">
+                <h2>ما تمامش می‌کنیم</h2>
+                <h3>کالین هوور</h3>
+                <p>۲۰۰,۰۰۰ تومان</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>تماس: info@noorbookstore.ir | ۰۲۱-۱۲۳۴۵۶۷۸</p>
+        <p><a href="index.html">خانه</a> | <a href="about.html">درباره ما</a> | <a href="contact.html">تماس</a></p>
+        <p>&copy; ۱۴۰۴ کتاب‌فروشی نور</p>
+    </footer>
+</body>
+
+</html>
